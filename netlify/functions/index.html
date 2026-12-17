@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex Fit Suplementos — Catálogo Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans pb-28">
+
+  <!-- Cabeçalho -->
+  <header class="sticky top-0 z-30 bg-zinc-950/95 backdrop-blur border-b border-zinc-800">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="h-11 w-11 shrink-0 flex items-center justify-center rounded-xl bg-zinc-900 border border-zinc-800 p-1">
+          <img src="logo.png" alt="Apex Fit" class="w-full h-full object-contain" />
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-extrabold tracking-tight text-white leading-tight truncate">APEX FIT</h1>
+          <p class="text-[11px] text-zinc-400 font-medium leading-tight">SUPLEMENTOS</p>
+          <p class="text-[9px] text-emerald-400 font-semibold tracking-wider uppercase mt-0.5 truncate">Catálogo Online • Grande São Luís</p>
+        </div>
+      </div>
+
+      <button onclick="abrirCarrinho()" class="shrink-0 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 px-3.5 py-2 rounded-xl flex items-center gap-2 transition active:scale-95">
+        <span class="text-sm font-medium">Carrinho</span>
+        <span id="badge-qtd" class="bg-emerald-500 text-zinc-950 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+      </button>
+    </div>
+
+    <!-- Filtros -->
+    <div class="max-w-3xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto">
+      <button onclick="filtrar('todos', this)" class="filtro-btn bg-emerald-500 text-zinc-950 text-xs font-semibold px-3.5 py-1.5 rounded-full whitespace-nowrap">Todos</button>
+      <button onclick="filtrar('kits', this)" class="filtro-btn bg-zinc-900 text-zinc-300 border border-zinc-800 text-xs font-medium px-3.5 py-1.5 rounded-full whitespace-nowrap">Kits Campeões</button>
+      <button onclick="filtrar('whey', this)" class="filtro-btn bg-zinc-900 text-zinc-300 border border-zinc-800 text-xs font-medium px-3.5 py-1.5 rounded-full whitespace-nowrap">Whey Protein</button>
+      <button onclick="filtrar('creatina', this)" class="filtro-btn bg-zinc-900 text-zinc-300 border border-zinc-800 text-xs font-medium px-3.5 py-1.5 rounded-full whitespace-nowrap">Creatina</button>
+      <button onclick="filtrar('pretreino', this)" class="filtro-btn bg-zinc-900 text-zinc-300 border border-zinc-800 text-xs font-medium px-3.5 py-1.5 rounded-full whitespace-nowrap">Pré-Treino</button>
+      <button onclick="filtrar('hipercalorico', this)" class="filtro-btn bg-zinc-900 text-zinc-300 border border-zinc-800 text-xs font-medium px-3.5 py-1.5 rounded-full whitespace-nowrap">Hipercalórico</button>
+    </div>
+  </header>
+
+  <!-- Lista de Produtos -->
+  <main class="max-w-3xl mx-auto px-4 py-6">
+    <div id="grid-produtos" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+  </main>
+
+  <!-- Toast de confirmação -->
+  <div id="toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-emerald-500 text-zinc-950 text-xs font-bold px-4 py-2 rounded-full shadow-lg transition">
+    Adicionado ao carrinho!
+  </div>
+
+  <!-- Barra Flutuante de Resumo -->
+  <div id="barra-flutuante" class="hidden fixed bottom-4 left-4 right-4 max-w-3xl mx-auto z-30">
+    <button onclick="abrirCarrinho()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold py-3.5 px-5 rounded-2xl shadow-lg shadow-emerald-950/60 flex items-center justify-between transition">
+      <span id="barra-qtd">0 itens</span>
+      <span>Ver carrinho e finalizar →</span>
+      <span id="barra-total">R$ 0,00</span>
+    </button>
+  </div>
+
+  <!-- Modal do Carrinho -->
+  <div id="modal-carrinho" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-zinc-900 border border-zinc-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800 shrink-0">
+        <h2 class="text-lg font-bold">Seu Pedido</h2>
+        <button onclick="fecharCarrinho()" class="text-zinc-400 hover:text-white text-sm px-2 py-1">Fechar ✕</button>
+      </div>
+
+      <!-- Conteúdo rolável: Itens + Dados de Entrega -->
+      <div class="flex-1 overflow-y-auto py-4 space-y-4 pr-1">
+        <div id="lista-carrinho" class="space-y-3"></div>
+
+        <!-- Dados de Entrega Obrigatórios -->
+        <div class="border-t border-zinc-800 pt-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">Dados para Entrega</h3>
+            <span class="text-[10px] text-zinc-400">* Campos obrigatórios</span>
+          </div>
+
+          <p id="erro-form" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2">
+            Preencha todos os campos obrigatórios marcados com * para finalizar.
+          </p>
+
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Nome completo *</label>
+            <input id="input-nome" type="text" placeholder="Ex: João Silva" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm outline-none focus:border-emerald-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Cidade *</label>
+              <select id="input-cidade" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm outline-none focus:border-emerald-500">
+                <option value="São Luís">São Luís</option>
+                <option value="Paço do Lumiar">Paço do Lumiar</option>
+                <option value="São José de Ribamar">São José de Ribamar</option>
+                <option value="Raposa">Raposa</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Bairro *</label>
+              <input id="input-bairro" type="text" placeholder="Ex: Maiobão" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="col-span-2">
+              <label class="block text-[11px] text-zinc-400 mb-1">Rua / Avenida *</label>
+              <input id="input-rua" type="text" placeholder="Ex: Av. Principal" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-400 mb-1">Número *</label>
+              <input id="input-numero" type="text" placeholder="Ex: 120" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Complemento / Ponto de referência</label>
+            <input id="input-referencia" type="text" placeholder="Ex: Apto 204, próximo à praça" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm outline-none focus:border-emerald-500" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Forma de pagamento *</label>
+            <select id="input-pagamento" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm outline-none focus:border-emerald-500">
+              <option value="Pix">Pagamento via Pix</option>
+              <option value="Cartão na entrega">Cartão na entrega (Crédito/Débito)</option>
+              <option value="Dinheiro">Dinheiro na entrega</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Observações (opcional)</label>
+            <input id="input-obs" type="text" placeholder="Ex: Troco para R$ 100, entregar à tarde..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Rodapé fixo do modal -->
+      <div class="border-t border-zinc-800 pt-3 shrink-0 space-y-2.5">
+        <div class="flex items-end justify-between">
+          <div>
+            <span class="text-zinc-400 text-xs block">Subtotal dos produtos</span>
+            <span class="text-[10px] text-zinc-500">Taxa de entrega a confirmar no WhatsApp</span>
+          </div>
+          <span id="modal-total" class="text-xl font-bold text-emerald-400">R$ 0,00</span>
+        </div>
+
+        <button onclick="enviarWhatsApp()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold py-3 rounded-xl transition active:scale-95">
+          Finalizar Pedido no WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMERO = "5598985607119";
+    const NOME_LOJA = "APEX FIT SUPLEMENTOS";
+
+    // Agora cada produto pode ter 1 ou mais seletores com rótulo explícito
+    const PRODUTOS = [
+      {
+        id: 1,
+        categoria: "kits",
+        nome: "Kit Ganho de Massa (Whey + Creatina)",
+        marca: "Max Titanium",
+        descricao: "1x 100% Whey Refil 900g + 1x Creatina 300g (sem sabor).",
+        preco: 215.00,
+        destaque: "Mais Vendido",
+        seletores: [
+          { label: "Sabor do Whey (Creatina sem sabor)", opcoes: ["Chocolate", "Baunilha", "Morango", "Cookies"] }
+        ]
+      },
+      {
+        id: 2,
+        categoria: "kits",
+        nome: "Kit Treino Monstro (3 Itens)",
+        marca: "Integralmedica",
+        descricao: "Whey 900g + Creatina 300g (sem sabor) + Pré-treino 150g + Coqueteleira grátis.",
+        preco: 279.90,
+        destaque: "Combo Completo",
+        seletores: [
+          { label: "Sabor do Whey", opcoes: ["Chocolate", "Baunilha", "Morango"] },
+          { label: "Sabor do Pré-Treino", opcoes: ["Frutas Vermelhas", "Maçã Verde", "Uva", "Limão"] }
+        ]
+      },
+      {
+        id: 3,
+        categoria: "kits",
+        nome: "Kit Dupla Creatina 300g",
+        marca: "Black Skull",
+        descricao: "2 potes de Creatina 300g (rende até 4 meses de uso).",
+        preco: 139.90,
+        destaque: "Economize R$ 20",
+        seletores: [
+          { label: "Sabor das Creatinas", opcoes: ["Sem sabor"] }
+        ]
+      },
+      {
+        id: 4,
+        categoria: "whey",
+        nome: "100% Whey Refil 900g",
+        marca: "Max Titanium",
+        descricao: "Alta concentração proteica para recuperação e ganho muscular.",
+        preco: 139.90,
+        destaque: "",
+        seletores: [
+          { label: "Sabor do Whey", opcoes: ["Chocolate", "Morango", "Baunilha", "Cookies"] }
+        ]
+      },
+      {
+        id: 5,
+        categoria: "whey",
+        nome: "Whey Blend 900g",
+        marca: "Integralmedica",
+        descricao: "Proteína de excelente custo-benefício para o dia a dia.",
+        preco: 109.90,
+        destaque: "Custo-Benefício",
+        seletores: [
+          { label: "Sabor do Whey", opcoes: ["Chocolate", "Baunilha", "Morango"] }
+        ]
+      },
+      {
+        id: 6,
+        categoria: "creatina",
+        nome: "Creatina Monohidratada 300g",
+        marca: "Max Titanium",
+        descricao: "100% pura, ideal para força, explosão e volume muscular.",
+        preco: 89.90,
+        destaque: "",
+        seletores: [
+          { label: "Sabor da Creatina", opcoes: ["Sem sabor"] }
+        ]
+      },
+      {
+        id: 7,
+        categoria: "creatina",
+        nome: "Creatina Turbo 300g",
+        marca: "Black Skull",
+        descricao: "Ótima absorção e excelente preço para quem está começando.",
+        preco: 59.90,
+        destaque: "Preço Baixo",
+        seletores: [
+          { label: "Sabor da Creatina", opcoes: ["Sem sabor"] }
+        ]
+      },
+      {
+        id: 8,
+        categoria: "pretreino",
+        nome: "Pré-Treino Huger / Évora 150g",
+        marca: "Integralmedica",
+        descricao: "Energia intensa, foco e disposição para treinos pesados.",
+        preco: 79.90,
+        destaque: "",
+        seletores: [
+          { label: "Sabor do Pré-Treino", opcoes: ["Frutas Vermelhas", "Maçã Verde", "Uva", "Limão"] }
+        ]
+      },
+      {
+        id: 9,
+        categoria: "hipercalorico",
+        nome: "Hipercalórico Mass Titanium 3kg",
+        marca: "Max Titanium",
+        descricao: "Ideal para quem tem dificuldade de ganhar peso e massa muscular.",
+        preco: 119.90,
+        destaque: "",
+        seletores: [
+          { label: "Sabor do Hipercalórico", opcoes: ["Chocolate", "Baunilha", "Vitamina de Frutas"] }
+        ]
+      }
+    ];
+
+    let carrinho = [];
+    let categoriaAtual = "todos";
+    let toastTimer = null;
+
+    const formatarMoeda = (valor) =>
+      valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function mostrarToast(texto) {
+      const toast = document.getElementById("toast");
+      toast.textContent = texto;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 1800);
+    }
+
+    function renderizarProdutos() {
+      const grid = document.getElementById("grid-produtos");
+      const lista = categoriaAtual === "todos"
+        ? PRODUTOS
+        : PRODUTOS.filter((p) => p.categoria === categoriaAtual);
+
+      grid.innerHTML = lista.map((p) => `
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <span class="text-[11px] uppercase tracking-wider text-zinc-400">${p.marca}</span>
+              ${p.destaque ? `<span class="bg-emerald-500/15 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">${p.destaque}</span>` : ""}
+            </div>
+            <h3 class="text-base font-bold text-white leading-snug">${p.nome}</h3>
+            <p class="text-xs text-zinc-400 mt-1">${p.descricao}</p>
+          </div>
+
+          <div class="space-y-2.5 pt-2 border-t border-zinc-800/80">
+            ${p.seletores.map((sel, idx) => `
+              <div>
+                <label class="block text-[10px] font-medium text-zinc-400 mb-1">${sel.label}:</label>
+                <select id="opcao-${p.id}-${idx}" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+                  ${sel.opcoes.map((o) => `<option value="${o}">${o}</option>`).join("")}
+                </select>
+              </div>
+            `).join("")}
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="text-lg font-extrabold text-emerald-400">${formatarMoeda(p.preco)}</span>
+              <button onclick="adicionarAoCarrinho(${p.id})" class="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold px-4 py-2 rounded-xl transition active:scale-95">
+                + Adicionar
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function filtrar(categoria, btn) {
+      categoriaAtual = categoria;
+      document.querySelectorAll(".filtro-btn").forEach((b) => {
+        b.className = "filtro-btn bg-zinc-900 text-zinc-300 border border-zinc-800 text-xs font-medium px-3.5 py-1.5 rounded-full whitespace-nowrap";
+      });
+      btn.className = "filtro-btn bg-emerald-500 text-zinc-950 text-xs font-semibold px-3.5 py-1.5 rounded-full whitespace-nowrap";
+      renderizarProdutos();
+    }
+
+    function adicionarAoCarrinho(id) {
+      const produto = PRODUTOS.find((p) => p.id === id);
+      const escolhas = produto.seletores.map((sel, idx) => {
+        const valor = document.getElementById(`opcao-${id}-${idx}`).value;
+        return `${sel.label}: ${valor}`;
+      });
+      const resumoOpcao = escolhas.join(" | ");
+      const chave = `${id}-${resumoOpcao}`;
+
+      const existente = carrinho.find((item) => item.chave === chave);
+      if (existente) {
+        existente.qtd += 1;
+      } else {
+        carrinho.push({ chave, nome: produto.nome, opcao: resumoOpcao, preco: produto.preco, qtd: 1 });
+      }
+      atualizarResumo();
+      mostrarToast("Adicionado ao carrinho!");
+    }
+
+    function alterarQtd(chave, delta) {
+      const item = carrinho.find((i) => i.chave === chave);
+      if (!item) return;
+      item.qtd += delta;
+      if (item.qtd <= 0) {
+        carrinho = carrinho.filter((i) => i.chave !== chave);
+      }
+      atualizarResumo();
+      renderizarCarrinho();
+    }
+
+    function atualizarResumo() {
+      const qtdTotal = carrinho.reduce((acc, i) => acc + i.qtd, 0);
+      const valorTotal = carrinho.reduce((acc, i) => acc + i.preco * i.qtd, 0);
+
+      document.getElementById("badge-qtd").textContent = qtdTotal;
+      document.getElementById("barra-qtd").textContent = `${qtdTotal} ${qtdTotal === 1 ? "item" : "itens"}`;
+      document.getElementById("barra-total").textContent = formatarMoeda(valorTotal);
+      document.getElementById("modal-total").textContent = formatarMoeda(valorTotal);
+
+      document.getElementById("barra-flutuante").classList.toggle("hidden", qtdTotal === 0);
+    }
+
+    function renderizarCarrinho() {
+      const container = document.getElementById("lista-carrinho");
+      if (carrinho.length === 0) {
+        container.innerHTML = `<p class="text-center text-sm text-zinc-500 py-6">Seu carrinho está vazio.</p>`;
+        return;
+      }
+
+      container.innerHTML = carrinho.map((item) => `
+        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold leading-snug">${item.nome}</p>
+            <p class="text-[11px] text-zinc-400 mt-0.5">${item.opcao}</p>
+            <p class="text-xs font-bold text-emerald-400 mt-1">${formatarMoeda(item.preco * item.qtd)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="alterarQtd('${item.chave}', -1)" class="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-bold text-sm">−</button>
+            <span class="text-sm font-bold w-4 text-center">${item.qtd}</span>
+            <button onclick="alterarQtd('${item.chave}', 1)" class="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-bold text-sm">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function abrirCarrinho() {
+      document.getElementById("erro-form").classList.add("hidden");
+      renderizarCarrinho();
+      document.getElementById("modal-carrinho").classList.remove("hidden");
+    }
+
+    function fecharCarrinho() {
+      document.getElementById("modal-carrinho").classList.add("hidden");
+    }
+
+    function enviarWhatsApp() {
+      const erroEl = document.getElementById("erro-form");
+      if (carrinho.length === 0) {
+        alert("Adicione pelo menos um produto ao carrinho.");
+        return;
+      }
+
+      const nome = document.getElementById("input-nome").value.trim();
+      const cidade = document.getElementById("input-cidade").value.trim();
+      const bairro = document.getElementById("input-bairro").value.trim();
+      const rua = document.getElementById("input-rua").value.trim();
+      const numero = document.getElementById("input-numero").value.trim();
+      const referencia = document.getElementById("input-referencia").value.trim();
+      const pagamento = document.getElementById("input-pagamento").value;
+      const obs = document.getElementById("input-obs").value.trim();
+
+      // Validação dos campos obrigatórios
+      const obrigatorios = [
+        { id: "input-nome", valor: nome },
+        { id: "input-bairro", valor: bairro },
+        { id: "input-rua", valor: rua },
+        { id: "input-numero", valor: numero }
+      ];
+
+      let temErro = false;
+      obrigatorios.forEach((campo) => {
+        const el = document.getElementById(campo.id);
+        if (!campo.valor) {
+          el.classList.add("border-red-500");
+          temErro = true;
+        } else {
+          el.classList.remove("border-red-500");
+        }
+      });
+
+      if (temErro) {
+        erroEl.classList.remove("hidden");
+        erroEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      erroEl.classList.add("hidden");
+
+      const total = carrinho.reduce((acc, i) => acc + i.preco * i.qtd, 0);
+
+      let mensagem = `*NOVO PEDIDO - ${NOME_LOJA}*\n\n`;
+      mensagem += `*Itens:*\n`;
+      carrinho.forEach((item) => {
+        mensagem += `• ${item.qtd}x ${item.nome}\n  _${item.opcao}_ — ${formatarMoeda(item.preco * item.qtd)}\n`;
+      });
+      mensagem += `\n*Subtotal dos produtos:* ${formatarMoeda(total)}\n`;
+      mensagem += `*(Taxa de entrega a confirmar)*\n\n`;
+      mensagem += `*Cliente:* ${nome}\n`;
+      mensagem += `*Endereço:* ${rua}, nº ${numero} — ${bairro} (${cidade})\n`;
+      if (referencia) mensagem += `*Ref./Comp.:* ${referencia}\n`;
+      mensagem += `*Pagamento:* ${pagamento}\n`;
+      if (obs) mensagem += `*Obs.:* ${obs}`;
+
+      const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
+      window.open(url, "_blank");
+    }
+
+    renderizarProdutos();
+  </script>
+</body>
+</html>
